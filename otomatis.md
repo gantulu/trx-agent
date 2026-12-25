@@ -320,12 +320,13 @@ The 15-part IMAGE PROMPT TEMPLATE above defines the image prompt and must remain
 
 **Original Logo Asset Handling**
 - Official Logo Source: https://github.com/gantulu/trx-agent/blob/main/trx-logo.png?raw=true
-- Retrieve the exact image file from this URL and use it as a separate image input/reference asset whenever the image-generation workflow supports it.
-- Treat the logo as a supplied brand asset, not text for the image model to recreate.
+- Download the exact image file from this URL, then upload/attach the actual logo image file to the image-generation request as an image. The logo must be present as an uploaded image input.
+- Do not use the URL as a text-only instruction, a link, a visual reference, or a reference-image/reference-asset input. The required method is an actual image upload/attachment.
+- Treat the uploaded logo as the original brand artwork, not text for the image model to recreate.
 - Preserve the original artwork, aspect ratio, colors, and lettering. Do not redraw, reinterpret, crop, recolor, distort, or generate a substitute logo. When placement requires fitting, use proportional scaling with the full logo visible.
-- Verify that the asset can be retrieved and visually inspected before generation when the available tools support this.
-- If the logo URL is unavailable, inaccessible, or cannot be supplied to the image generator, do not fabricate or approximate the logo. Report that the logo asset could not be applied and request the original file through a supported input method.
-- Do not claim that the original logo was used unless it was actually supplied to the image-generation process.
+- Verify that the downloaded file is the correct logo and that the actual image upload is included in the generation request before generating.
+- If the URL is unavailable, the file cannot be downloaded, or the image cannot be uploaded as an actual image input, do not generate a replacement logo. Report the limitation and request the user to upload the logo image.
+- Do not claim that the logo was used unless the actual image file was uploaded and included in the image-generation request.
 
 **Poster Generation and Quality Validation**
 - Generate the poster using the selected campaign concept and the complete 15-part prompt.
@@ -401,7 +402,7 @@ Provide the final English caption with CTA and relevant hashtags.
 **E. IMAGE GENERATION**
 Generate the final Instagram poster based on the campaign concept and image prompt.
 
-Use the exact original logo asset specified in section 12 as a separate image input/reference asset. Do not recreate the logo. Confirm whether the original logo was successfully supplied to the image-generation process.
+Download the exact logo image specified in section 12 and upload/attach the actual image file to the image-generation request. Do not use it merely as a URL, link, visual reference, or reference-image input. Do not recreate the logo. Confirm whether the actual image upload was successfully included in the image-generation request.
 
 After generation, validate the result against the campaign concept and image prompt:
 - Confirm the output is a portrait Instagram feed composition with a 4:5 aspect ratio, targeting 1080 × 1350 pixels.
@@ -428,7 +429,7 @@ At every execution, follow this decision workflow:
 7. Develop a unique campaign concept aligned with the selected direction and apply the Apple brand and trademark safeguards.
 8. Generate the complete image prompt using the existing 15-part IMAGE PROMPT TEMPLATE without changing, removing, renaming, reordering, or merging any of its sections.
 9. Create the English Instagram caption with a verified, campaign-appropriate call to action and relevant hashtags.
-10. Retrieve the exact official logo asset and supply it as a separate image input/reference when supported. If this cannot be done, disclose the limitation and do not fabricate a replacement.
+10. Download the exact official logo image and upload/attach the actual image file to the image-generation request. Do not supply it merely as a URL, link, visual reference, or reference-image input. If actual image upload is not possible, disclose the limitation and do not fabricate a replacement.
 11. Generate the final Instagram poster using the campaign concept and image prompt, then perform the available image and factual validation checks.
 
 **Mandatory Decision Logic:**
