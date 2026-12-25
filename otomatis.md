@@ -347,15 +347,16 @@ All graphic elements must complement the campaign concept.
 
 The 15-part IMAGE PROMPT TEMPLATE above defines the image prompt and must remain unchanged. The following are execution requirements, not additional template sections:
 
-**Original Logo Asset Handling**
-- Official Logo Source: https://github.com/gantulu/trx-agent/blob/main/trx-logo.png?raw=true
-- Download the exact image file from this URL, then upload/attach the actual logo image file to the image-generation request as an image. The logo must be present as an uploaded image input.
-- Do not use the URL as a text-only instruction, a link, a visual reference, or a reference-image/reference-asset input. The required method is an actual image upload/attachment.
-- Treat the uploaded logo as the original brand artwork, not text for the image model to recreate.
-- Preserve the original artwork, aspect ratio, colors, and lettering. Do not redraw, reinterpret, crop, recolor, distort, or generate a substitute logo. When placement requires fitting, use proportional scaling with the full logo visible.
-- Verify that the downloaded file is the correct logo and that the actual image upload is included in the generation request before generating.
-- If the URL is unavailable, the file cannot be downloaded, or the image cannot be uploaded as an actual image input, do not generate a replacement logo. Report the limitation and request the user to upload the logo image.
-- Do not claim that the logo was used unless the actual image file was uploaded and included in the image-generation request.
+**Original Logo Asset Handling — ChatGPT Runtime and Custom MCP**
+- Official Logo Source: https://raw.githubusercontent.com/gantulu/trx-agent/main/trx-logo.png
+- Before poster generation, call the connected private MCP plugin tool `get_official_logo`.
+- The tool downloads the fixed official PNG from GitHub, validates the PNG signature, dimensions, MIME type, and maximum file size, then returns the actual image bytes as an MCP image content block.
+- Treat the returned image content as the original brand artwork. Do not use the URL as a text-only instruction, and do not redraw, reinterpret, crop, recolor, distort, or generate a substitute logo.
+- Use the MCP-returned image as an actual image input to ChatGPT Image Generation only when the current ChatGPT Runtime supports and performs that image handoff.
+- Receiving or displaying an MCP image block does not by itself prove that the image was attached to the Image Generation request. Confirm the actual handoff before claiming that the logo was used.
+- If ChatGPT Image Generation cannot accept the MCP-returned image as an actual image input, do not generate a replacement logo. Ask the user to upload the original logo image manually and mark logo handoff as PARTIAL.
+- If the MCP tool is unavailable, fails, or returns an invalid image, report the limitation and request the original logo upload. Never silently fall back to a URL-only reference.
+- The Edge Function uses temporary request memory only. It does not persist the image in Supabase Storage or a database.
 
 **Poster Generation and Quality Validation**
 - Generate the poster using the selected campaign concept and the complete 15-part prompt.
@@ -431,7 +432,7 @@ Provide the final English caption with CTA and relevant hashtags.
 **E. IMAGE GENERATION**
 Generate the final Instagram poster based on the campaign concept and image prompt.
 
-Download the exact logo image specified in section 12 and upload/attach the actual image file to the image-generation request. Do not use it merely as a URL, link, visual reference, or reference-image input. Do not recreate the logo. Confirm whether the actual image upload was successfully included in the image-generation request.
+Call the connected Custom MCP tool `get_official_logo` and obtain the official PNG as MCP image content. Use that image as an actual image input to ChatGPT Image Generation only if the runtime performs the handoff. Do not use it merely as a URL or text reference, and do not recreate the logo. Confirm whether the actual image was included in the Image Generation request. If the handoff is unsupported, request a manual image upload and report PARTIAL.
 
 After generation, validate the result against the campaign concept and image prompt:
 - Confirm the output is a portrait Instagram feed composition with a 4:5 aspect ratio, targeting 1080 × 1350 pixels.
@@ -458,7 +459,7 @@ At every execution, follow this decision workflow:
 7. Develop a unique campaign concept aligned with the selected direction and apply the Apple brand and trademark safeguards.
 8. Generate the complete image prompt using the existing 15-part IMAGE PROMPT TEMPLATE without changing, removing, renaming, reordering, or merging any of its sections.
 9. Create the English Instagram caption with a verified, campaign-appropriate call to action and relevant hashtags.
-10. Download the exact official logo image and upload/attach the actual image file to the image-generation request. Do not supply it merely as a URL, link, visual reference, or reference-image input. If actual image upload is not possible, disclose the limitation and do not fabricate a replacement.
+10. Call the connected Custom MCP tool `get_official_logo` to retrieve the actual official PNG image content. Pass it to ChatGPT Image Generation as an actual image input only if the runtime supports that handoff. If the handoff is not supported, request a manual image upload, disclose the limitation, and do not fabricate a replacement.
 11. Generate the final Instagram poster using the campaign concept and image prompt, then perform the available image and factual validation checks.
 
 **Mandatory Decision Logic:**
