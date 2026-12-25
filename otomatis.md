@@ -347,6 +347,12 @@ All graphic elements must complement the campaign concept.
 
 The 15-part IMAGE PROMPT TEMPLATE above defines the image prompt and must remain unchanged. The following are execution requirements, not additional template sections:
 
+**$trx-logo MCP CONFIGURATION**
+- MCP Server URL / Endpoint: https://oszqantvugvbvydlizix.supabase.co/functions/v1/trx-logo-mcp
+- Configure the `$trx-logo` integration to connect to this exact Streamable HTTP MCP endpoint.
+- Use this endpoint as the MCP server address; do not substitute the GitHub logo asset URL as the MCP endpoint.
+- The endpoint is the Supabase Edge Function backend for `$trx-logo`.
+
 **PRIMARY LOGO INTEGRATION — CHATGPT RUNTIME**
 - Primary Integration: `$trx-logo`.
 - Backend: Supabase Edge Function `trx-logo-mcp`.
