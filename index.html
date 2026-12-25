@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple TRX Image Prompt Studio — Final</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .glass { background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(20px); }
+    .spinner {
+      border: 2px solid rgba(0, 113, 227, 0.2);
+      border-top-color: #0071E3;
+      border-radius: 9999px;
+      animation: spin 0.8s linear infinite;
+    }
+    .spinner-white {
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #FFFFFF;
+      border-radius: 9999px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-[#F5F5F7] text-[#1D1D1F] min-h-screen antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden bg-[#1D1D1F] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+    Copied
+  </div>
+
+  <!-- A. Header -->
+  <header class="sticky top-0 z-50 glass border-b border-gray-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center text-base font-semibold shadow-sm">
+          
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight leading-none">Apple TRX Image Prompt Studio</h1>
+            <span class="text-[10px] font-semibold bg-blue-50 text-[#0071E3] px-2 py-0.5 rounded-full border border-blue-100">FINAL</span>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">
+            Multimodal Prompt & Auto-Image Studio • Apple The Exchange TRX, Kuala Lumpur
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="newProject()" class="bg-white hover:bg-gray-50 text-[#1D1D1F] border border-gray-200 text-xs font-medium px-4 py-2.5 rounded-full transition cursor-pointer">
+          New Project
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="hidden rounded-2xl px-4 py-3 text-xs font-medium border"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Creative Input, Reference Images, Settings -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- B. Creative Input -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0071E3]">Step 1 & 3</span>
+              <h2 class="text-sm font-semibold text-[#1D1D1F]">Creative Input</h2>
+            </div>
+            <span class="text-[10px] text-gray-400">Partial input supported</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-600 mb-1">Post Theme</label>
+              <input id="inputTheme" type="text" placeholder="e.g. Architecture & Lifestyle" class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-600 mb-1">Image Objective</label>
+              <input id="inputObjective" type="text" placeholder="e.g. Editorial IG feed story" class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-600 mb-1">Campaign / Event</label>
+              <input id="inputEvent" type="text" placeholder="e.g. New Year 2027 / Today at Apple" class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-600 mb-1">Location / Environment</label>
+              <input id="inputLocation" type="text" value="Apple The Exchange TRX, Kuala Lumpur, Malaysia" class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-gray-600 mb-1">Creative Concept</label>
+            <textarea id="inputConcept" rows="2" placeholder="Describe the visual story, mood, or Apple x TRX connection..." class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-gray-600 mb-1">Subject Description</label>
+            <textarea id="inputSubject" rows="2" placeholder="Primary subject, product interaction, or architectural focus..." class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-gray-600 mb-1">Additional Instructions</label>
+            <textarea id="inputInstructions" rows="2" placeholder="Lighting preferences, constraints, or tone notes..." class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30"></textarea>
+          </div>
+        </section>
+
+        <!-- C. Reference Images & Gemini Multimodal Understanding -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0071E3]">Step 2</span>
+              <h2 class="text-sm font-semibold text-[#1D1D1F]">Reference Images (Multimodal)</h2>
+            </div>
+            <button onclick="analyzeAllReferences()" id="btnAnalyzeRefs" class="text-xs font-medium text-[#0071E3] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full transition cursor-pointer flex items-center gap-1.5">
+              <span id="analyzeSpinner" class="hidden w-3 h-3 spinner"></span>
+              <span>Analyze Images</span>
+            </button>
+          </div>
+
+          <label class="block border-2 border-dashed border-gray-200 hover:border-[#0071E3]/60 rounded-2xl p-5 text-center cursor-pointer transition bg-[#F5F5F7]/60">
+            <input id="refImageInput" type="file" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)" />
+            <p class="text-xs font-medium text-[#1D1D1F]">Upload Reference Images (Image 1, Image 2, ...)</p>
+            <p class="text-[11px] text-gray-500 mt-1">Product, Architecture, Lighting, Composition, Lifestyle, or Style</p>
+          </label>
+
+          <div id="refImagesList" class="space-y-3"></div>
+        </section>
+
+        <!-- D. Image Settings & Primary Action -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0071E3]">Step 4 & 7</span>
+            <h2 class="text-sm font-semibold text-[#1D1D1F]">Instagram Format Settings</h2>
+          </div>
+
+          <div id="formatGrid" class="grid grid-cols-2 gap-2.5"></div>
+
+          <button onclick="generateAllPromptSections()" id="btnGenerateAll" class="w-full bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white text-xs font-semibold py-3.5 px-5 rounded-full transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span id="genAllSpinner" class="hidden w-4 h-4 spinner-white"></span>
+            <span id="genAllText">Generate 11-Element Prompt & Auto-Image</span>
+          </button>
+        </section>
+
+      </div>
+
+      <!-- Right Column: E. 11-Element Editable Prompt & F. Final Output + Auto Image -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- E. Generated Prompt Cards -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0071E3]">Step 5</span>
+              <h2 class="text-sm font-semibold text-[#1D1D1F]">Editable Prompt Sections (11 Elements)</h2>
+            </div>
+            <button onclick="regenerateAllPrompt()" class="text-xs font-medium text-gray-700 bg-[#F5F5F7] hover:bg-gray-200 px-3.5 py-1.5 rounded-full transition cursor-pointer">
+              Regenerate All
+            </button>
+          </div>
+
+          <div id="promptCardsContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- Caption Generator Card -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0071E3]">Instagram Copy</span>
+              <h2 class="text-sm font-semibold text-[#1D1D1F]">Caption Draft</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="generateCaptionDraft()" class="text-xs font-medium text-[#0071E3] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full transition cursor-pointer">
+                Generate Caption
+              </button>
+              <button onclick="copyCaptionDraft()" class="text-xs font-medium text-gray-700 bg-[#F5F5F7] hover:bg-gray-200 px-3 py-1.5 rounded-full transition cursor-pointer">
+                Copy
+              </button>
+            </div>
+          </div>
+          <textarea id="captionTextarea" rows="4" placeholder="Click Generate Caption or write your Apple The Exchange TRX caption..." class="w-full text-xs leading-relaxed text-gray-800 bg-[#F5F5F7] rounded-2xl p-3.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30"></textarea>
+        </section>
+
+        <!-- F. Final Copy-Ready Output + Auto-Created Image -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0071E3]">Step 6</span>
+              <h2 class="text-sm font-semibold text-[#1D1D1F]">Final Output (Copy-Ready Markdown)</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 bg-[#F5F5F7] px-3 py-1.5 rounded-full cursor-pointer select-none">
+                <input id="autoCreateImageToggle" type="checkbox" checked class="accent-[#0071E3] rounded" />
+                <span>Auto-Create Image</span>
+              </label>
+              <button onclick="generateStudioImage()" id="btnGenerateStudioImage" class="bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-medium px-3.5 py-2 rounded-full transition flex items-center gap-1.5 cursor-pointer">
+                <span id="imgGenSpinner" class="hidden w-3 h-3 spinner-white"></span>
+                <span>Create Image</span>
+              </button>
+              <button onclick="copyFullPrompt()" class="bg-[#1D1D1F] hover:bg-black text-white text-xs font-medium px-4 py-2 rounded-full transition cursor-pointer">
+                Copy Full Prompt
+              </button>
+            </div>
+          </div>
+
+          <pre id="finalOutputBlock" class="bg-[#1D1D1F] text-[#F5F5F7] text-[11px] leading-relaxed p-5 rounded-2xl overflow-x-auto whitespace-pre-wrap font-mono max-h-[460px] overflow-y-auto"></pre>
+
+          <!-- Automatic / Live Generated Image Preview -->
+          <div class="mt-5 pt-5 border-t border-gray-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-xs font-semibold text-[#1D1D1F]">Generated Instagram Visual (Auto-Created)</h3>
+                <p id="imageMetaLabel" class="text-[10px] text-gray-500 mt-0.5">Model: gemini-3.1-flash-image • Synced with selected aspect ratio</p>
+              </div>
+              <a id="downloadImageLink" href="#" download="apple-trx-instagram.png" class="hidden text-xs font-medium text-[#0071E3] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full transition">
+                Download PNG
+              </a>
+            </div>
+
+            <div id="studioImageFrame" class="relative w-full max-w-md mx-auto aspect-[4/5] bg-[#1D1D1F] rounded-2xl overflow-hidden border border-gray-200 flex items-center justify-center text-center p-6">
+              <div id="studioImagePlaceholder" class="text-white/75 space-y-1.5">
+                <p class="text-[10px] uppercase tracking-widest text-white/50">Auto Image Studio</p>
+                <p class="text-xs font-medium">Generate a prompt to auto-create the image, or click Create Image.</p>
+              </div>
+              <img id="studioGeneratedImg" class="hidden w-full h-full object-cover" alt="Generated Apple TRX Instagram Visual" />
+              <div id="studioImageLoading" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6">
+                <div class="w-8 h-8 border-2 border-white/25 border-t-white rounded-full animate-spin mb-3"></div>
+                <p class="text-xs font-medium">Creating image automatically...</p>
+                <p class="text-[10px] text-white/60 mt-1">Using all 11 prompt sections</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
+            <span class="text-[11px] text-gray-500">All 11 sections are locked in mandatory order.</span>
+            <button onclick="resetProject()" class="text-xs font-medium text-red-600 hover:underline cursor-pointer">
+              Reset Project
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const apiKey = ""; // Runtime key injected automatically by Canvas
+    const TEXT_MODEL = "gemini-3-flash-preview";
+    const IMAGE_MODEL = "gemini-3.1-flash-image";
+
+    const MANDATORY_SECTIONS = [
+      "IMAGE OBJECTIVE",
+      "SUBJECT",
+      "SCENE AND ENVIRONMENT",
+      "VISUAL COMPOSITION",
+      "LIGHTING",
+      "CAMERA AND PERSPECTIVE",
+      "VISUAL STYLE",
+      "COLOR PALETTE",
+      "DETAILS AND MATERIALS",
+      "ASPECT RATIO",
+      "NEGATIVE PROMPT"
+    ];
+
+    const INSTAGRAM_FORMATS = [
+      { id: "portrait", label: "Instagram Portrait", ratio: "4:5", dims: "1080 × 1350", apiRatio: "3:4" },
+      { id: "square", label: "Instagram Square", ratio: "1:1", dims: "1080 × 1080", apiRatio: "1:1" },
+      { id: "landscape", label: "Instagram Landscape", ratio: "1.91:1", dims: "1080 × 566", apiRatio: "16:9" },
+      { id: "story", label: "Instagram Story", ratio: "9:16", dims: "1080 × 1920", apiRatio: "9:16" }
+    ];
+
+    const REFERENCE_ROLES = [
+      "Product reference",
+      "Architecture reference",
+      "Photography reference",
+      "Lighting reference",
+      "Composition reference",
+      "Lifestyle reference",
+      "Visual style reference"
+    ];
+
+    let selectedFormat = INSTAGRAM_FORMATS[0];
+    let referenceImages = []; // { id, label, name, mimeType, base64, dataUrl, role, analysis }
+    let regeneratingSection = null;
+
+    let promptData = {
+      "IMAGE OBJECTIVE": "Editorial Instagram post showcasing Apple The Exchange TRX in Kuala Lumpur with refined, authentic brand storytelling.",
+      "SUBJECT": "A visitor interacting naturally with an Apple device along the sunlit terrace of Apple The Exchange TRX.",
+      "SCENE AND ENVIRONMENT": "The iconic three-tiered layered pale-stone roof and curved glass facade of Apple The Exchange TRX surrounded by lush TRX City Park greenery and Kuala Lumpur skyline.",
+      "VISUAL COMPOSITION": "Balanced rule-of-thirds framing with clean negative space, clear foreground-to-background depth, and natural architectural leading lines.",
+      "LIGHTING": "Soft natural daylight with gentle directional highlights, balanced shadows, and subtle reflections across the glass curtain wall.",
+      "CAMERA AND PERSPECTIVE": "Shot on 35mm architectural lens, f/2.8, eye-level perspective with crisp depth of field and realistic spatial proportions.",
+      "VISUAL STYLE": "Contemporary Apple-inspired editorial commercial photography, minimalist, authentic, and unhurried.",
+      "COLOR PALETTE": "Warm quartz stone, soft daylight ivory, muted botanical green, slate sky blue, and subtle anodized titanium accents.",
+      "DETAILS AND MATERIALS": "Fine-grained stone eaves, optically clear curved glass, brushed aluminum and titanium finishes, natural foliage textures.",
+      "ASPECT RATIO": `${selectedFormat.ratio} (${selectedFormat.dims} px), optimized for ${selectedFormat.label}.`,
+      "NEGATIVE PROMPT": "text overlays, watermarks, logos on sky, distorted architecture, extra limbs, artificial HDR glow, cluttered crowd, low resolution."
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function setBanner(msg, type = "info") {
+      const el = document.getElementById("statusBanner");
+      if (!msg) {
+        el.classList.add("hidden");
+        return;
+      }
+      el.classList.remove("hidden");
+      el.className = "rounded-2xl px-4 py-3 text-xs font-medium border " + (
+        type === "error"
+          ? "bg-red-50 text-red-700 border-red-200"
+          : type === "success"
+          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+          : "bg-blue-50 text-[#0071E3] border-blue-200"
+      );
+      el.innerText = msg;
+    }
+
+    function copyText(text, label = "Copied") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(label);
+      } catch (e) {
+        showToast("Copy failed");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderFormats() {
+      const grid = document.getElementById("formatGrid");
+      grid.innerHTML = INSTAGRAM_FORMATS.map(fmt => {
+        const active = fmt.id === selectedFormat.id;
+        return `
+          <button onclick="selectFormat('${fmt.id}')" class="text-left p-3 rounded-2xl border transition cursor-pointer ${
+            active
+              ? "bg-[#1D1D1F] text-white border-[#1D1D1F]"
+              : "bg-[#F5F5F7] text-[#1D1D1F] border-transparent hover:border-gray-300"
+          }">
+            <div class="text-xs font-semibold">${fmt.label}</div>
+            <div class="text-[10px] mt-0.5 ${active ? "text-white/75" : "text-gray-500"}">${fmt.ratio} • ${fmt.dims}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectFormat(id) {
+      const fmt = INSTAGRAM_FORMATS.find(f => f.id === id);
+      if (!fmt) return;
+      selectedFormat = fmt;
+      renderFormats();
+      promptData["ASPECT RATIO"] = `${fmt.ratio} (${fmt.dims} px), optimized for ${fmt.label}.`;
+      syncFrameAspectRatio();
+      renderPromptCards();
+      renderFinalOutput();
+      showToast(`Format updated to ${fmt.label} (${fmt.ratio})`);
+    }
+
+    function syncFrameAspectRatio() {
+      const frame = document.getElementById("studioImageFrame");
+      const meta = document.getElementById("imageMetaLabel");
+      const ratioMap = {
+        "4:5": "aspect-[4/5]",
+        "1:1": "aspect-square",
+        "1.91:1": "aspect-[191/100]",
+        "9:16": "aspect-[9/16]"
+      };
+      frame.className = `relative w-full max-w-md mx-auto ${ratioMap[selectedFormat.ratio] || "aspect-[4/5]"} bg-[#1D1D1F] rounded-2xl overflow-hidden border border-gray-200 flex items-center justify-center text-center p-6`;
+      meta.innerText = `Model: ${IMAGE_MODEL} • Ratio: ${selectedFormat.ratio} (${selectedFormat.dims} px)`;
+    }
+
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const base64 = String(dataUrl).split(",")[1] || "";
+          const idx = referenceImages.length + 1;
+          referenceImages.push({
+            id: `ref-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            label: `Image ${idx}`,
+            name: file.name,
+            mimeType: file.type || "image/jpeg",
+            base64,
+            dataUrl,
+            role: REFERENCE_ROLES[0],
+            analysis: null
+          });
+          relabelImages();
+          renderReferenceImages();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+    }
+
+    function relabelImages() {
+      referenceImages.forEach((img, i) => {
+        img.label = `Image ${i + 1}`;
+      });
+    }
+
+    function removeReferenceImage(id) {
+      referenceImages = referenceImages.filter(img => img.id !== id);
+      relabelImages();
+      renderReferenceImages();
+    }
+
+    function updateReferenceRole(id, role) {
+      const item = referenceImages.find(img => img.id === id);
+      if (item) item.role = role;
+    }
+
+    function renderReferenceImages() {
+      const container = document.getElementById("refImagesList");
+      if (!referenceImages.length) {
+        container.innerHTML = `<p class="text-[11px] text-gray-400 text-center">No reference images uploaded yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = referenceImages.map(img => `
+        <div class="bg-[#F5F5F7] rounded-2xl p-3 border border-gray-200/70 space-y-2.5">
+          <div class="flex items-start gap-3">
+            <img src="${img.dataUrl}" alt="${img.label}" class="w-16 h-16 rounded-xl object-cover border border-gray-200 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-[#1D1D1F]">${img.label}</span>
+                <button onclick="removeReferenceImage('${img.id}')" class="text-[11px] text-red-600 hover:underline cursor-pointer">Remove</button>
+              </div>
+              <p class="text-[10px] text-gray-500 truncate">${img.name}</p>
+              <select onchange="updateReferenceRole('${img.id}', this.value)" class="mt-1.5 w-full text-[11px] bg-white rounded-lg px-2 py-1 border border-gray-200">
+                ${REFERENCE_ROLES.map(r => `<option value="${r}" ${img.role === r ? "selected" : ""}>${r}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          ${img.analysis ? `
+            <div class="bg-white rounded-xl p-2.5 text-[11px] text-gray-700 leading-relaxed border border-gray-200/60 whitespace-pre-line">${img.analysis}</div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function callGeminiText(parts, systemInstruction, responseJsonSchema = null) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ role: "user", parts }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+      if (responseJsonSchema) {
+        payload.generationConfig = {
+          responseMimeType: "application/json",
+          responseSchema: responseJsonSchema
+        };
+      }
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty model response");
+          return text;
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastError;
+    }
+
+    async function analyzeAllReferences() {
+      if (!referenceImages.length) {
+        showToast("Upload at least one image first");
+        return;
+      }
+
+      const spinner = document.getElementById("analyzeSpinner");
+      const btn = document.getElementById("btnAnalyzeRefs");
+      spinner.classList.remove("hidden");
+      btn.disabled = true;
+      setBanner("Analyzing uploaded reference images with Gemini multimodal understanding...", "info");
+
+      try {
+        for (const img of referenceImages) {
+          const sys = "You are a Gemini multimodal visual analyst for Apple The Exchange TRX. Distinguish strictly observable facts from interpretations. Do not identify private individuals or guess unverified measurements.";
+          const prompt = `Analyze ${img.label} (Role: ${img.role}) concisely covering:
+1. Primary & secondary subjects
+2. Scene, environment & spatial arrangement (foreground/midground/background)
+3. Composition, lighting & camera perspective
+4. Dominant color palette, materials/textures & mood
+5. Key visual details`;
+
+          const analysis = await callGeminiText(
+            [
+              { text: prompt },
+              { inlineData: { mimeType: img.mimeType, data: img.base64 } }
+            ],
+            sys
+          );
+          img.analysis = analysis.trim();
+        }
+        renderReferenceImages();
+        setBanner("Reference image analysis completed.", "success");
+        showToast("Images analyzed!");
+      } catch (err) {
+        console.error(err);
+        setBanner("Failed to analyze reference images. Please check your connection or retry.", "error");
+      } finally {
+        spinner.classList.add("hidden");
+        btn.disabled = false;
+      }
+    }
+
+    function collectCreativeContext() {
+      const inputs = {
+        theme: document.getElementById("inputTheme").value.trim(),
+        objective: document.getElementById("inputObjective").value.trim(),
+        event: document.getElementById("inputEvent").value.trim(),
+        location: document.getElementById("inputLocation").value.trim() || "Apple The Exchange TRX, Kuala Lumpur, Malaysia",
+        concept: document.getElementById("inputConcept").value.trim(),
+        subject: document.getElementById("inputSubject").value.trim(),
+        instructions: document.getElementById("inputInstructions").value.trim()
+      };
+
+      const refsSummary = referenceImages.map(r =>
+        `- ${r.label} (${r.role}): ${r.analysis || "Uploaded image reference (not yet analyzed)"}`
+      ).join("\n");
+
+      return `Brand: Apple The Exchange TRX, Kuala Lumpur, Malaysia (Instagram).
+Format: ${selectedFormat.label} (${selectedFormat.ratio}, ${selectedFormat.dims} px).
+Creative Inputs:
+- Post Theme: ${inputs.theme || "Not specified (develop naturally)"}
+- Image Objective: ${inputs.objective || "Not specified (develop naturally)"}
+- Campaign/Event: ${inputs.event || "Not specified"}
+- Location: ${inputs.location}
+- Creative Concept: ${inputs.concept || "Not specified"}
+- Subject: ${inputs.subject || "Not specified"}
+- Additional Instructions: ${inputs.instructions || "None"}
+
+Reference Images:
+${refsSummary || "None uploaded"}`;
+    }
+
+    async function generateAllPromptSections() {
+      const spinner = document.getElementById("genAllSpinner");
+      const textEl = document.getElementById("genAllText");
+      const btn = document.getElementById("btnGenerateAll");
+
+      spinner.classList.remove("hidden");
+      textEl.innerText = "Generating 11 Prompt Sections...";
+      btn.disabled = true;
+      setBanner("Synthesizing creative direction & 11-element English image prompt...", "info");
+
+      try {
+        const context = collectCreativeContext();
+        const schema = {
+          type: "OBJECT",
+          properties: Object.fromEntries(MANDATORY_SECTIONS.map(k => [k, { type: "STRING" }])),
+          propertyOrdering: MANDATORY_SECTIONS
+        };
+
+        const sys = `You are the Gemini Multimodal Prompt Engineer for Apple The Exchange TRX.
+Generate a cohesive, premium Apple-inspired English image prompt using ALL 11 mandatory sections.
+Never invent official campaigns or unverified brand claims. Keep ASPECT RATIO aligned with ${selectedFormat.ratio} (${selectedFormat.dims} px).`;
+
+        const rawJson = await callGeminiText([{ text: context }], sys, schema);
+        const parsed = JSON.parse(rawJson);
+
+        MANDATORY_SECTIONS.forEach(sec => {
+          if (parsed[sec] && typeof parsed[sec] === "string") {
+            promptData[sec] = parsed[sec].trim();
+          }
+        });
+        promptData["ASPECT RATIO"] = `${selectedFormat.ratio} (${selectedFormat.dims} px), optimized for ${selectedFormat.label}.`;
+
+        renderPromptCards();
+        renderFinalOutput();
+        setBanner("All 11 prompt elements generated successfully!", "success");
+        showToast("Prompt generated!");
+
+        if (document.getElementById("autoCreateImageToggle")?.checked) {
+          await generateStudioImage();
+        }
+      } catch (err) {
+        console.error(err);
+        setBanner("Could not generate prompt sections. You can still edit manually.", "error");
+      } finally {
+        spinner.classList.add("hidden");
+        textEl.innerText = "Generate 11-Element Prompt & Auto-Image";
+        btn.disabled = false;
+      }
+    }
+
+    async function regenerateSection(section) {
+      regeneratingSection = section;
+      renderPromptCards();
+      try {
+        const context = collectCreativeContext();
+        const otherSections = MANDATORY_SECTIONS
+          .filter(s => s !== section)
+          .map(s => `${s}: ${promptData[s]}`)
+          .join("\n");
+
+        const sys = "You are a precision prompt editor for Apple The Exchange TRX. Rewrite ONLY the requested section in English while preserving consistency with the other sections.";
+        const userPrompt = `${context}\n\nExisting sections:\n${otherSections}\n\nRegenerate ONLY: ${section}`;
+
+        const updated = await callGeminiText([{ text: userPrompt }], sys);
+        promptData[section] = updated.trim();
+        renderPromptCards();
+        renderFinalOutput();
+        showToast(`${section} regenerated!`);
+
+        if (document.getElementById("autoCreateImageToggle")?.checked) {
+          await generateStudioImage();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(`Failed to regenerate ${section}`);
+      } finally {
+        regeneratingSection = null;
+        renderPromptCards();
+      }
+    }
+
+    async function regenerateAllPrompt() {
+      await generateAllPromptSections();
+    }
+
+    function updateSectionValue(section, value) {
+      promptData[section] = value;
+      renderFinalOutput();
+    }
+
+    function renderPromptCards() {
+      const container = document.getElementById("promptCardsContainer");
+      container.innerHTML = MANDATORY_SECTIONS.map((sec, idx) => {
+        const isRegen = regeneratingSection === sec;
+        return `
+          <div class="bg-[#F5F5F7] rounded-2xl p-4 border border-gray-200/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0071E3]">${idx + 1}. ${sec}</span>
+              <div class="flex items-center gap-2">
+                <button onclick="regenerateSection('${sec}')" ${isRegen ? "disabled" : ""} class="text-[11px] font-medium text-gray-700 hover:text-[#0071E3] cursor-pointer flex items-center gap-1">
+                  ${isRegen ? `<span class="w-3 h-3 spinner"></span>` : `<span>Regenerate</span>`}
+                </button>
+                <button onclick="copyText('${sec}:\\n' + promptData['${sec}'], '${sec} copied')" class="text-[11px] font-medium text-[#0071E3] hover:underline cursor-pointer">
+                  Copy
+                </button>
+              </div>
+            </div>
+            <textarea rows="2" oninput="updateSectionValue('${sec}', this.value)" class="w-full bg-white rounded-xl p-2.5 text-xs text-gray-800 leading-relaxed border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30">${promptData[sec] || ""}</textarea>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getFormattedMarkdownOutput() {
+      const lines = ["# IMAGE PROMPT TEMPLATE"];
+      MANDATORY_SECTIONS.forEach(sec => {
+        lines.push("", `${sec}:`, promptData[sec] || "");
+      });
+      return lines.join("\n");
+    }
+
+    function renderFinalOutput() {
+      document.getElementById("finalOutputBlock").innerText = getFormattedMarkdownOutput();
+    }
+
+    function copyFullPrompt() {
+      copyText(getFormattedMarkdownOutput(), "Full 11-section prompt copied!");
+    }
+
+    async function generateCaptionDraft() {
+      try {
+        const context = collectCreativeContext();
+        const sys = "You are an Apple social media copywriter for Apple The Exchange TRX, Kuala Lumpur. Write a concise, refined Instagram caption in English with a soft CTA and up to 5 clean hashtags.";
+        const caption = await callGeminiText([{ text: context }], sys);
+        document.getElementById("captionTextarea").value = caption.trim();
+        showToast("Caption generated!");
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to generate caption");
+      }
+    }
+
+    function copyCaptionDraft() {
+      const val = document.getElementById("captionTextarea").value.trim();
+      if (!val) {
+        showToast("Caption is empty");
+        return;
+      }
+      copyText(val, "Caption copied!");
+    }
+
+    async function generateStudioImage() {
+      const btn = document.getElementById("btnGenerateStudioImage");
+      const spinner = document.getElementById("imgGenSpinner");
+      const loading = document.getElementById("studioImageLoading");
+      const img = document.getElementById("studioGeneratedImg");
+      const placeholder = document.getElementById("studioImagePlaceholder");
+      const downloadLink = document.getElementById("downloadImageLink");
+
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      loading.classList.remove("hidden");
+
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${apiKey}`;
+        const parts = [{
+          text: `Generate a photorealistic Instagram image for Apple The Exchange TRX strictly following this structured prompt:\n\n${getFormattedMarkdownOutput()}`
+        }];
+
+        // Attach up to 2 reference images as visual anchors when available
+        referenceImages.slice(0, 2).forEach(ref => {
+          if (ref.base64) {
+            parts.push({ inlineData: { mimeType: ref.mimeType, data: ref.base64 } });
+          }
+        });
+
+        const payload = {
+          contents: [{ role: "user", parts }],
+          generationConfig: {
+            responseModalities: ["IMAGE"],
+            imageConfig: { aspectRatio: selectedFormat.apiRatio || "3:4" }
+          }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error(`Image API HTTP ${response.status}`);
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+
+        if (part?.inlineData?.data) {
+          const mime = part.inlineData.mimeType || "image/png";
+          const dataUrl = `data:${mime};base64,${part.inlineData.data}`;
+          img.src = dataUrl;
+          img.classList.remove("hidden");
+          placeholder.classList.add("hidden");
+          downloadLink.href = dataUrl;
+          downloadLink.classList.remove("hidden");
+          setBanner("Image created automatically from the 11-element prompt.", "success");
+          showToast("Image created!");
+        } else {
+          throw new Error("No image inlineData returned");
+        }
+      } catch (err) {
+        console.error(err);
+        setBanner("Automatic image creation failed. You can retry with Create Image.", "error");
+        showToast("Image generation failed");
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        loading.classList.add("hidden");
+      }
+    }
+
+    function newProject() {
+      ["inputTheme", "inputObjective", "inputEvent", "inputConcept", "inputSubject", "inputInstructions", "captionTextarea"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("inputLocation").value = "Apple The Exchange TRX, Kuala Lumpur, Malaysia";
+      referenceImages = [];
+      renderReferenceImages();
+      resetProject();
+    }
+
+    function resetProject() {
+      selectedFormat = INSTAGRAM_FORMATS[0];
+      renderFormats();
+      syncFrameAspectRatio();
+      promptData["ASPECT RATIO"] = `${selectedFormat.ratio} (${selectedFormat.dims} px), optimized for ${selectedFormat.label}.`;
+      document.getElementById("studioGeneratedImg").classList.add("hidden");
+      document.getElementById("studioImagePlaceholder").classList.remove("hidden");
+      document.getElementById("downloadImageLink").classList.add("hidden");
+      renderPromptCards();
+      renderFinalOutput();
+      setBanner("");
+      showToast("Project reset");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderFormats();
+      syncFrameAspectRatio();
+      renderReferenceImages();
+      renderPromptCards();
+      renderFinalOutput();
+    });
+  </script>
+</body>
+</html>
