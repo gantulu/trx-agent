@@ -371,8 +371,10 @@ The 15-part IMAGE PROMPT TEMPLATE above defines the image prompt and must remain
 - Receiving, displaying, or inspecting an MCP image result alone does not prove successful handoff.
 - Never generate a replacement or recreated logo.
 - If `$trx-logo` is unavailable or retrieval fails, stop poster generation and request the original logo upload.
-- If the returned image cannot be passed to Image Generation as an actual image input, stop poster generation and request manual upload.
-- Do not continue poster generation without the original logo. Resume generation only after the original logo is available as an actual image input.
+- If the returned image cannot be passed to Image Generation as an actual image input, invoke the connected [$trx-logo](app://asdk_app_6b2eeb397b908191a351abf8ac2180ad) integration directly and retrieve the official PNG through its `get_official_logo` tool.
+- Use the actual image content returned by [$trx-logo](app://asdk_app_6b2eeb397b908191a351abf8ac2180ad) as the image input, then retry the Image Generation handoff.
+- Do not use a URL or text description as a substitute for the returned image content. Do not recreate the logo.
+- If the direct [$trx-logo](app://asdk_app_6b2eeb397b908191a351abf8ac2180ad) retrieval and handoff retry are still blocked, stop poster generation and report PARTIAL — Image handoff blocked. State that the original logo was retrieved but could not be accepted by Image Generation. Do not claim poster generation succeeded or publication readiness.
 - Never claim that the poster contains the official logo unless the actual logo handoff and its use have been confirmed.
 - The Edge Function uses temporary request memory only. It does not persist the image in Supabase Storage or a database.
 
@@ -452,7 +454,7 @@ Retrieve the official logo using the primary ChatGPT Runtime integration `$trx-l
 
 Pass the actual returned PNG as an image input to ChatGPT Image Generation. Do not use a URL, filename, text description, or visual reference as a substitute. Confirm that the runtime actually accepted the image input before claiming successful handoff.
 
-If logo retrieval or actual image handoff fails, stop poster generation, request manual upload of the original PNG, and report PARTIAL. Do not generate a poster without the original logo.
+If the initial image handoff fails, invoke [$trx-logo](app://asdk_app_6b2eeb397b908191a351abf8ac2180ad) directly, retrieve the official PNG using its `get_official_logo` tool, and retry passing its returned image content to Image Generation. If that direct plugin retrieval and retry are also blocked, stop poster generation and report PARTIAL — Image handoff blocked. Do not generate a poster without the original logo.
 
 After successful handoff, generate the final Instagram poster based on the campaign concept and image prompt. Validate the result:
 - Confirm the output is a portrait Instagram feed composition with a 4:5 aspect ratio, targeting 1080 × 1350 pixels.
@@ -495,7 +497,7 @@ At every execution, follow this decision workflow:
 7. Develop a unique campaign concept aligned with the selected direction and apply the Apple brand and trademark safeguards.
 8. Generate the complete image prompt using the existing 15-part IMAGE PROMPT TEMPLATE without changing, removing, renaming, reordering, or merging any of its sections.
 9. Create the English Instagram caption with a verified, campaign-appropriate call to action and relevant hashtags.
-10. Use `$trx-logo` as the primary ChatGPT Runtime integration to retrieve the actual official PNG from the Supabase Edge Function backend `trx-logo-mcp`. Pass the returned PNG to ChatGPT Image Generation as an actual image input. If retrieval or actual handoff fails, stop poster generation, request manual upload of the original PNG, and report PARTIAL. Never substitute a URL or recreate the logo.
+10. Use `$trx-logo` as the primary ChatGPT Runtime integration to retrieve the actual official PNG from the Supabase Edge Function backend `trx-logo-mcp`. Pass the returned PNG to ChatGPT Image Generation as an actual image input. If the initial handoff is blocked, invoke [$trx-logo](app://asdk_app_6b2eeb397b908191a351abf8ac2180ad) directly using its `get_official_logo` tool and retry with the returned image content. If this direct plugin retrieval and retry are also blocked, stop poster generation and report PARTIAL — Image handoff blocked. Never substitute a URL or recreate the logo.
 11. Generate the final Instagram poster using the campaign concept and image prompt, then perform the available image and factual validation checks.
 
 **Mandatory Decision Logic:**
