@@ -347,15 +347,27 @@ All graphic elements must complement the campaign concept.
 
 The 15-part IMAGE PROMPT TEMPLATE above defines the image prompt and must remain unchanged. The following are execution requirements, not additional template sections:
 
-**Original Logo Asset Handling — ChatGPT Runtime and Custom MCP**
+**PRIMARY LOGO INTEGRATION — CHATGPT RUNTIME**
+- Primary Integration: `$trx-logo`.
+- Backend: Supabase Edge Function `trx-logo-mcp`.
 - Official Logo Source: https://raw.githubusercontent.com/gantulu/trx-agent/main/trx-logo.png
-- Before poster generation, call the connected private MCP plugin tool `get_official_logo`.
-- The tool downloads the fixed official PNG from GitHub, validates the PNG signature, dimensions, MIME type, and maximum file size, then returns the actual image bytes as an MCP image content block.
-- Treat the returned image content as the original brand artwork. Do not use the URL as a text-only instruction, and do not redraw, reinterpret, crop, recolor, distort, or generate a substitute logo.
-- Use the MCP-returned image as an actual image input to ChatGPT Image Generation only when the current ChatGPT Runtime supports and performs that image handoff.
-- Receiving or displaying an MCP image block does not by itself prove that the image was attached to the Image Generation request. Confirm the actual handoff before claiming that the logo was used.
-- If ChatGPT Image Generation cannot accept the MCP-returned image as an actual image input, do not generate a replacement logo. Ask the user to upload the original logo image manually and mark logo handoff as PARTIAL.
-- If the MCP tool is unavailable, fails, or returns an invalid image, report the limitation and request the original logo upload. Never silently fall back to a URL-only reference.
+- Use `$trx-logo` as the primary and mandatory integration for retrieving the official TRX logo in ChatGPT Runtime.
+- The `$trx-logo` integration retrieves the original PNG through the Supabase Edge Function backend. The Edge Function remains responsible for retrieving and validating the official logo asset.
+- Do not replace `$trx-logo` with manual URL retrieval as the normal workflow.
+- Treat the returned PNG as the original official brand asset. Preserve its original artwork, proportions, colors, and typography.
+- Never redraw, recreate, modify, crop, recolor, distort, or substitute the official logo.
+- Do not claim that the logo has been attached to Image Generation merely because `$trx-logo` successfully returned an image.
+
+**MANDATORY IMAGE HANDOFF — CHATGPT IMAGE GENERATION**
+- After retrieving the logo through `$trx-logo`, pass the actual returned PNG image as an image input to ChatGPT Image Generation.
+- The logo must be supplied as image content, not merely as a URL, filename, text description, or visual reference.
+- Confirm that the Image Generation request actually receives the original logo image. Consider handoff successful only when the image is accepted as an actual input by the Image Generation runtime.
+- Receiving, displaying, or inspecting an MCP image result alone does not prove successful handoff.
+- Never generate a replacement or recreated logo.
+- If `$trx-logo` is unavailable or retrieval fails, stop poster generation and request the original logo upload.
+- If the returned image cannot be passed to Image Generation as an actual image input, stop poster generation and request manual upload.
+- Do not continue poster generation without the original logo. Resume generation only after the original logo is available as an actual image input.
+- Never claim that the poster contains the official logo unless the actual logo handoff and its use have been confirmed.
 - The Edge Function uses temporary request memory only. It does not persist the image in Supabase Storage or a database.
 
 **Poster Generation and Quality Validation**
@@ -430,17 +442,35 @@ The image prompt must be ready to use directly with an AI image generator. Prese
 Provide the final English caption with CTA and relevant hashtags.
 
 **E. IMAGE GENERATION**
-Generate the final Instagram poster based on the campaign concept and image prompt.
+Retrieve the official logo using the primary ChatGPT Runtime integration `$trx-logo`. The Supabase Edge Function `trx-logo-mcp` remains its backend provider.
 
-Call the connected Custom MCP tool `get_official_logo` and obtain the official PNG as MCP image content. Use that image as an actual image input to ChatGPT Image Generation only if the runtime performs the handoff. Do not use it merely as a URL or text reference, and do not recreate the logo. Confirm whether the actual image was included in the Image Generation request. If the handoff is unsupported, request a manual image upload and report PARTIAL.
+Pass the actual returned PNG as an image input to ChatGPT Image Generation. Do not use a URL, filename, text description, or visual reference as a substitute. Confirm that the runtime actually accepted the image input before claiming successful handoff.
 
-After generation, validate the result against the campaign concept and image prompt:
+If logo retrieval or actual image handoff fails, stop poster generation, request manual upload of the original PNG, and report PARTIAL. Do not generate a poster without the original logo.
+
+After successful handoff, generate the final Instagram poster based on the campaign concept and image prompt. Validate the result:
 - Confirm the output is a portrait Instagram feed composition with a 4:5 aspect ratio, targeting 1080 × 1350 pixels.
 - Check product appearance, visual hierarchy, text legibility, spelling, composition, and brand consistency.
-- Check that the logo is the supplied original asset and has not been altered, when it was successfully supplied.
+- Check that the supplied original logo is present and has not been altered.
 - Check that no unsupported prices, discounts, product claims, event associations, or promotional terms appear.
 - If the generated result fails a critical check and another generation attempt is available, correct the issue and regenerate.
-- If generation or validation cannot be completed, clearly report the limitation. Never claim that an image was generated, validated, or used the original logo unless that action actually succeeded.
+- Never claim that an image was generated, validated, or used the original logo unless that action actually succeeded.
+
+**IMAGE GENERATION EXECUTION REPORT**
+- Logo Integration: `$trx-logo`.
+- Backend: Supabase Edge Function `trx-logo-mcp`.
+- Logo Retrieval: SUCCESS / FAILED.
+- Actual Image Handoff: SUCCESS / FAILED / PENDING.
+- Poster Generation: SUCCESS / FAILED / NOT STARTED.
+- Image Validation: PASSED / FAILED / NOT COMPLETED.
+- Overall Generation Status: SUCCESS / PARTIAL / FAILED.
+
+**Overall Status Definitions**
+- **SUCCESS:** The official PNG was retrieved through `$trx-logo`, accepted as an actual image input by Image Generation, used in the generated poster, and all mandatory image and factual validation checks passed.
+- **PARTIAL:** Some stages succeeded, but logo handoff, poster generation, or validation remains incomplete. A PARTIAL result must never be described as publication-ready.
+- **FAILED:** The primary workflow cannot proceed because of a critical failure and no valid continuation is available.
+
+A poster may only be described as publication-ready when all mandatory requirements, including original logo integrity, have passed validation.
 
 ---
 
@@ -459,7 +489,7 @@ At every execution, follow this decision workflow:
 7. Develop a unique campaign concept aligned with the selected direction and apply the Apple brand and trademark safeguards.
 8. Generate the complete image prompt using the existing 15-part IMAGE PROMPT TEMPLATE without changing, removing, renaming, reordering, or merging any of its sections.
 9. Create the English Instagram caption with a verified, campaign-appropriate call to action and relevant hashtags.
-10. Call the connected Custom MCP tool `get_official_logo` to retrieve the actual official PNG image content. Pass it to ChatGPT Image Generation as an actual image input only if the runtime supports that handoff. If the handoff is not supported, request a manual image upload, disclose the limitation, and do not fabricate a replacement.
+10. Use `$trx-logo` as the primary ChatGPT Runtime integration to retrieve the actual official PNG from the Supabase Edge Function backend `trx-logo-mcp`. Pass the returned PNG to ChatGPT Image Generation as an actual image input. If retrieval or actual handoff fails, stop poster generation, request manual upload of the original PNG, and report PARTIAL. Never substitute a URL or recreate the logo.
 11. Generate the final Instagram poster using the campaign concept and image prompt, then perform the available image and factual validation checks.
 
 **Mandatory Decision Logic:**
