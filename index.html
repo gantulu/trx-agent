@@ -25,13 +25,21 @@
 
     /* Mobile-first application shell */
     *, *::before, *::after { box-sizing: border-box; }
-    html { width: 100%; min-height: 100%; overflow-x: hidden; }
+    html {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: #F5F5F7;
+    }
     body {
+      display: block;
       width: 100%;
       max-width: 500px;
       min-height: 100vh;
-      margin: 0 auto;
+      margin-left: auto;
+      margin-right: auto;
       overflow-x: hidden;
+      position: relative;
     }
     header, main { width: 100%; max-width: 100%; }
     header > div, main { max-width: 100% !important; }
