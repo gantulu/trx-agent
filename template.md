@@ -1,36 +1,72 @@
+# IMAGE PROMPT TEMPLATE
 
-IMAGE OBJECTIVE:
-[Tujuan dan jenis gambar]
+## 1. IMAGE OBJECTIVE
+Define the purpose, context, and intended use of the image.
 
-SUBJECT:
-[Objek utama dan karakteristiknya]
+## 2. SUBJECT
+Describe the primary subject, including:
+- Identity and characteristics
+- Shape, appearance, and details
+- Materials and distinctive features
 
-ACTION:
-[Aktivitas atau interaksi objek]
+## 3. ACTION & INTERACTION
+Describe the subject's activity, movement, pose, or interaction with other objects.
 
-ENVIRONMENT:
-[Lokasi, latar belakang, dan suasana]
+## 4. ENVIRONMENT
+Define the surrounding environment:
+- Location and setting
+- Background and foreground
+- Atmosphere and context
+- Supporting objects
 
-COMPOSITION:
-[Layout, posisi, hierarchy, dan keseimbangan visual]
+## 5. COMPOSITION & FRAMING
+Define the visual arrangement:
+- Subject placement
+- Visual hierarchy
+- Balance and negative space
+- Framing and crop
+- Camera angle and perspective
 
-CAMERA:
-[Angle, framing, perspective, focal length]
+## 6. VISUAL STYLE
+Specify the desired visual direction:
+- Photography, illustration, 3D, or other medium
+- Artistic direction
+- Realism level
+- Reference style
 
-VISUAL STYLE:
-[Photography, 3D, illustration, editorial, etc.]
+## 7. LIGHTING
+Define:
+- Light source and direction
+- Lighting intensity
+- Shadows and highlights
+- Ambient lighting
 
-LIGHTING:
-[Jenis cahaya, arah, intensitas, dan bayangan]
+## 8. COLOR & MATERIAL
+Specify:
+- Primary and secondary colors
+- Color palette
+- Material properties
+- Surface details and textures
 
-COLOR & TEXTURE:
-[Palet warna, material, dan tekstur]
+## 9. TYPOGRAPHY
+When text is required, define:
+- Exact text content
+- Font characteristics
+- Text placement
+- Typography hierarchy
+- Alignment and readability
 
-TYPOGRAPHY:
-[Teks persis, font characteristics, posisi, hierarchy]
+## 10. CONSTRAINTS
+Define mandatory requirements:
+- Required elements
+- Elements to preserve
+- Elements to avoid
+- Visual consistency
+- Restrictions and exclusions
 
-CONSTRAINTS:
-[Elemen yang wajib ada, dipertahankan, atau dihindari]
-
-OUTPUT:
-[Aspect ratio, dimensions, background, format]
+## 11. OUTPUT SPECIFICATIONS
+Define the final output:
+- Aspect ratio
+- Image dimensions
+- Background requirements
+- Output format
