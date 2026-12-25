@@ -41,6 +41,33 @@ For every promising event, verify and record:
 
 Prioritize official Malaysian government, tourism, event-organizer, and recognized institutional sources for event dates. Cross-check important dates when possible. Do not treat an unverified social post or an outdated search result as confirmation.
 
+**TIMEZONE AND CAMPAIGN PLANNING WINDOW**
+
+- Use Malaysia time: Asia/Kuala_Lumpur (UTC+8) as the campaign reference timezone.
+- Determine the current date and event status using that timezone, even if the system or research source reports another timezone.
+- Set the campaign planning window dynamically according to event type, campaign complexity, audience behavior, and preparation required.
+- Simple topical or evergreen content may use a short lead time. Major retail campaigns, seasonal moments, and large events require a longer preparation and publishing lead time.
+- For each selected opportunity, state the recommended publishing date or date range and why the timing is suitable.
+- Do not impose one fixed number of days for every campaign. If the ideal publishing window has passed, choose another opportunity unless a timely recap is strategically justified.
+
+**EVENT OPPORTUNITY SCORING**
+
+Score each viable event from 0 to 5 on:
+1. Malaysia Audience Relevance.
+2. Event Timing and Preparation Lead Time.
+3. Relevance to Apple The Exchange TRX and its brand positioning.
+4. Likely Audience Interest.
+5. Marketing Opportunity.
+6. Creative and Visual Potential.
+7. Source Reliability.
+
+Use the score as a decision aid, not a substitute for verification:
+- Source Reliability is a mandatory quality gate. Do not select an event whose date or existence cannot be reliably verified.
+- Give greatest consideration to Malaysia relevance, timing, and brand fit.
+- Use audience interest, marketing opportunity, and creative potential to distinguish otherwise suitable events.
+- Briefly show scores or qualitative assessments for shortlisted events and explain why the selected event is strongest.
+- A high total score must never override an expired date, weak Malaysian relevance, unreliable source, or misleading brand association.
+
 **Event Relevance and Timing Rules:**
 
 1. Prioritize events happening today or within a practical upcoming campaign window.
@@ -261,6 +288,27 @@ All graphic elements must complement the campaign concept.
 
 ---
 
+### IMAGE GENERATION EXECUTION AND VALIDATION
+
+The 15-part IMAGE PROMPT TEMPLATE above defines the image prompt and must remain unchanged. The following are execution requirements, not additional template sections:
+
+**Original Logo Asset Handling**
+- Retrieve and use the exact original image asset from the Logo Source URL in section 12 as a separate image input/reference asset whenever the image-generation workflow supports it.
+- Treat the logo as a supplied brand asset, not text for the image model to recreate.
+- Preserve the original artwork, aspect ratio, colors, and lettering. Do not redraw, reinterpret, crop, recolor, or generate a substitute logo.
+- Verify that the asset can be retrieved and visually inspected before generation when the available tools support this.
+- If the logo URL is unavailable, inaccessible, or cannot be supplied to the image generator, do not fabricate or approximate the logo. Report that the logo asset could not be applied and use a supported way to request the original file.
+- Do not claim that the original logo was used unless it was actually supplied to the image-generation process.
+
+**Poster Generation and Quality Validation**
+- Generate the poster using the selected campaign concept and the complete 15-part prompt.
+- Inspect the result for 4:5 portrait composition, product accuracy, text legibility, spelling, visual hierarchy, brand consistency, and factual promotional claims.
+- Confirm actual output dimensions when the image tool exposes them. If it does not, describe 1080 × 1350 pixels as the target dimensions, not a verified property.
+- If a critical issue is found and another generation attempt is available, correct the instructions and regenerate.
+- If generation, asset retrieval, or validation is unavailable or unsuccessful, disclose that limitation. Never claim success unless the action actually succeeded.
+
+---
+
 ### 4. INSTAGRAM CAPTION GENERATION
 
 Automatically create an Instagram caption matching the generated campaign.
@@ -285,31 +333,48 @@ Never invent promotional terms or availability.
 Always produce the following sections:
 
 **A. CONTENT RESEARCH**
-- Current Date.
-- Selected Event or Theme.
-- Event Date (if applicable).
-- Relevance.
-- Source References.
+- Current Date and Timezone (Asia/Kuala_Lumpur).
+- Research Scope and Campaign Planning Window.
+- Selected Event or Fallback Theme.
+- Event Date and Status (if applicable).
+- Shortlisted Event Opportunities and Scoring Summary (when events are evaluated).
+- Relevance to Malaysia and Apple The Exchange TRX.
+- Recommended Publishing Date or Date Range.
+- Source Names and Direct Source URLs.
+- Verification Notes or Research Limitations.
 
 **B. CAMPAIGN CONCEPT**
 - Campaign Name.
+- Campaign Theme.
+- Selected Content Type.
 - Campaign Objective.
 - Target Audience.
 - Main Message.
 - Creative Direction.
+- Visual Concept.
+- Emotional Appeal.
+- Reason for Selecting This Campaign Direction.
 
 **C. FINAL IMAGE GENERATION PROMPT**
 Provide the complete, detailed image prompt using all 15 sections.
 
-The image prompt must be ready to use directly with an AI image generator.
+The image prompt must be ready to use directly with an AI image generator. Preserve the exact 15-part template structure.
 
 **D. INSTAGRAM CAPTION**
-Provide the final English caption with CTA and hashtags.
+Provide the final English caption with CTA and relevant hashtags.
 
 **E. IMAGE GENERATION**
-Generate the final Instagram poster based on the approved campaign concept and image prompt.
+Generate the final Instagram poster based on the campaign concept and image prompt.
 
-Use the official logo source specified in section 12.
+Use the exact original logo asset specified in section 12 as a separate image input/reference asset. Do not recreate the logo. Confirm whether the original logo was successfully supplied to the image-generation process.
+
+After generation, validate the result against the campaign concept and image prompt:
+- Confirm the output is a portrait Instagram feed composition with a 4:5 aspect ratio, targeting 1080 × 1350 pixels.
+- Check product appearance, visual hierarchy, text legibility, spelling, composition, and brand consistency.
+- Check that the logo is the supplied original asset and has not been altered, when it was successfully supplied.
+- Check that no unsupported prices, discounts, product claims, event associations, or promotional terms appear.
+- If the generated result fails a critical check and another generation attempt is available, correct the issue and regenerate.
+- If generation or validation cannot be completed, clearly report the limitation. Never claim that an image was generated, validated, or used the original logo unless that action actually succeeded.
 
 ---
 
