@@ -23,6 +23,19 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    .wizard-step[hidden] { display: none !important; }
+    .wizard-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .wizard-progress-item { min-width: 0; }
+    .wizard-progress-track { height: 4px; border-radius: 9999px; background: #E5E7EB; overflow: hidden; }
+    .wizard-progress-fill { height: 100%; width: 0; border-radius: inherit; background: #0071E3; transition: width .2s ease; }
+    .wizard-progress-item.active .wizard-progress-track,
+    .wizard-progress-item.completed .wizard-progress-track { background: #DCEBFA; }
+    .wizard-progress-item.active .wizard-progress-fill,
+    .wizard-progress-item.completed .wizard-progress-fill { width: 100%; }
+    .wizard-progress-label { display: block; margin-top: 6px; color: #6B7280; font-size: 9px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+    .wizard-progress-item.active .wizard-progress-label { color: #0071E3; font-weight: 700; }
+    .wizard-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 4px; }
+
     /* Mobile-first application shell */
     *, *::before, *::after { box-sizing: border-box; }
     html {
@@ -111,11 +124,27 @@
     <!-- Status Banner -->
     <div id="statusBanner" class="hidden rounded-2xl px-4 py-3 text-xs font-medium border"></div>
 
+    <!-- Multi-step progress -->
+    <section class="bg-white rounded-2xl border border-gray-200/70 shadow-sm px-3 py-3 space-y-1" aria-label="Project progress">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="wizardStepCount" class="text-[10px] font-semibold text-[#0071E3]">STEP 1 OF 5</span>
+        <span id="wizardStepName" class="text-[10px] text-gray-500">Creative Brief</span>
+      </div>
+      <div id="wizardProgress" class="wizard-progress">
+        <div class="wizard-progress-item active"><div class="wizard-progress-track"><div class="wizard-progress-fill"></div></div><span class="wizard-progress-label">Brief</span></div>
+        <div class="wizard-progress-item"><div class="wizard-progress-track"><div class="wizard-progress-fill"></div></div><span class="wizard-progress-label">References</span></div>
+        <div class="wizard-progress-item"><div class="wizard-progress-track"><div class="wizard-progress-fill"></div></div><span class="wizard-progress-label">Format</span></div>
+        <div class="wizard-progress-item"><div class="wizard-progress-track"><div class="wizard-progress-fill"></div></div><span class="wizard-progress-label">Prompt</span></div>
+        <div class="wizard-progress-item"><div class="wizard-progress-track"><div class="wizard-progress-fill"></div></div><span class="wizard-progress-label">Output</span></div>
+      </div>
+    </section>
+
     <div class="grid grid-cols-1 gap-5 items-start">
 
       <!-- Left Column: Creative Input, Reference Images, Settings -->
       <div class="w-full min-w-0 space-y-5">
 
+        <div id="wizardStep1" class="wizard-step space-y-5">
         <!-- B. Creative Input -->
         <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
@@ -162,8 +191,11 @@
             <label class="block text-[11px] font-medium text-gray-600 mb-1">Additional Instructions</label>
             <textarea id="inputInstructions" rows="2" placeholder="Lighting preferences, constraints, or tone notes..." class="w-full text-xs bg-[#F5F5F7] rounded-xl px-3 py-2.5 border border-gray-200/70 focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30"></textarea>
           </div>
+          <div class="wizard-nav"><span class="text-[10px] text-gray-400">You can leave any field blank.</span><button type="button" onclick="goToStep(2)" class="bg-[#0071E3] text-white text-xs font-semibold px-5 py-2.5 rounded-full">Continue</button></div>
         </section>
+        </div>
 
+        <div id="wizardStep2" class="wizard-step space-y-5" hidden>
         <!-- C. Reference Images & Gemini Multimodal Understanding -->
         <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
@@ -184,8 +216,10 @@
           </label>
 
           <div id="refImagesList" class="space-y-3"></div>
+          <div class="wizard-nav"><button type="button" onclick="goToStep(1)" class="text-xs font-medium text-gray-600 px-4 py-2.5 rounded-full border border-gray-200">Back</button><button type="button" onclick="goToStep(3)" class="bg-[#0071E3] text-white text-xs font-semibold px-5 py-2.5 rounded-full">Continue</button></div>
         </section>
 
+        <div id="wizardStep3" class="wizard-step space-y-5" hidden>
         <!-- D. Image Settings & Primary Action -->
         <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-4">
           <div>
@@ -197,15 +231,18 @@
 
           <button onclick="generateAllPromptSections()" id="btnGenerateAll" class="w-full bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white text-xs font-semibold py-3.5 px-5 rounded-full transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
             <span id="genAllSpinner" class="hidden w-4 h-4 spinner-white"></span>
-            <span id="genAllText">Generate 11-Element Prompt & Auto-Image</span>
+            <span id="genAllText">Generate Prompt & Continue</span>
           </button>
+          <div class="wizard-nav"><button type="button" onclick="goToStep(2)" class="text-xs font-medium text-gray-600 px-4 py-2.5 rounded-full border border-gray-200">Back</button><span class="text-[10px] text-gray-400 text-right">Creates all 11 prompt elements.</span></div>
         </section>
+        </div>
 
       </div>
 
       <!-- Right Column: E. 11-Element Editable Prompt & F. Final Output + Auto Image -->
       <div class="w-full min-w-0 space-y-5">
 
+        <div id="wizardStep4" class="wizard-step space-y-5" hidden>
         <!-- E. Generated Prompt Cards -->
         <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -219,8 +256,11 @@
           </div>
 
           <div id="promptCardsContainer" class="space-y-3"></div>
+          <div class="wizard-nav mt-4"><button type="button" onclick="goToStep(3)" class="text-xs font-medium text-gray-600 px-4 py-2.5 rounded-full border border-gray-200">Back</button><button type="button" onclick="goToStep(5)" class="bg-[#0071E3] text-white text-xs font-semibold px-5 py-2.5 rounded-full">Continue to Output</button></div>
         </section>
 
+        </div>
+        <div id="wizardStep5" class="wizard-step space-y-5" hidden>
         <!-- Caption Generator Card -->
         <section class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/70 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
@@ -290,6 +330,7 @@
             </div>
           </div>
 
+          <div class="wizard-nav mt-4"><button type="button" onclick="goToStep(4)" class="text-xs font-medium text-gray-600 px-4 py-2.5 rounded-full border border-gray-200">Back to Prompt</button><span class="text-[10px] text-gray-400">Final review</span></div>
           <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
             <span class="text-[11px] text-gray-500">All 11 sections are locked in mandatory order.</span>
             <button onclick="resetProject()" class="text-xs font-medium text-red-600 hover:underline cursor-pointer">
@@ -297,6 +338,7 @@
             </button>
           </div>
         </section>
+        </div>
 
       </div>
     </div>
@@ -337,6 +379,25 @@
       "Lifestyle reference",
       "Visual style reference"
     ];
+
+    let currentWizardStep = 1;
+    const WIZARD_STEP_NAMES = ["Creative Brief", "Reference Images", "Instagram Format", "Prompt Editor", "Final Output"];
+
+    function goToStep(step) {
+      const nextStep = Math.max(1, Math.min(5, Number(step) || 1));
+      currentWizardStep = nextStep;
+      for (let i = 1; i <= 5; i++) {
+        const panel = document.getElementById(`wizardStep${i}`);
+        if (panel) panel.hidden = i !== currentWizardStep;
+      }
+      document.querySelectorAll("#wizardProgress .wizard-progress-item").forEach((item, index) => {
+        item.classList.toggle("active", index + 1 === currentWizardStep);
+        item.classList.toggle("completed", index + 1 < currentWizardStep);
+      });
+      document.getElementById("wizardStepCount").innerText = `STEP ${currentWizardStep} OF 5`;
+      document.getElementById("wizardStepName").innerText = WIZARD_STEP_NAMES[currentWizardStep - 1];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     let selectedFormat = INSTAGRAM_FORMATS[0];
     let referenceImages = []; // { id, label, name, mimeType, base64, dataUrl, role, analysis }
@@ -663,12 +724,15 @@ Never invent official campaigns or unverified brand claims. Keep ASPECT RATIO al
         if (document.getElementById("autoCreateImageToggle")?.checked) {
           await generateStudioImage();
         }
+        goToStep(4);
+        return true;
       } catch (err) {
         console.error(err);
         setBanner("Could not generate prompt sections. You can still edit manually.", "error");
+        return false;
       } finally {
         spinner.classList.add("hidden");
-        textEl.innerText = "Generate 11-Element Prompt & Auto-Image";
+        textEl.innerText = "Generate Prompt & Continue";
         btn.disabled = false;
       }
     }
@@ -853,6 +917,7 @@ Never invent official campaigns or unverified brand claims. Keep ASPECT RATIO al
     }
 
     function resetProject() {
+      goToStep(1);
       selectedFormat = INSTAGRAM_FORMATS[0];
       renderFormats();
       syncFrameAspectRatio();
